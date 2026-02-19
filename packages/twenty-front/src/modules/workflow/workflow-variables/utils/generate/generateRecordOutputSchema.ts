@@ -62,13 +62,29 @@ const generateRecordField = (
   const icon = fieldMetadataItem.icon ?? undefined;
 
   if (isDefined(compositeType)) {
+    const visibleProperties = compositeType.properties.filter(
+      (property) => property.hidden !== 'output' && property.hidden !== true,
+    );
+
+    if (visibleProperties.length === 0) {
+      return {
+        isLeaf: true,
+        icon,
+        type: fieldMetadataItem.type,
+        label: fieldMetadataItem.label,
+        value: generateFakeValue(fieldMetadataItem.type, 'FieldMetadataType'),
+        fieldMetadataId: fieldMetadataItem.id,
+        isCompositeSubField: false,
+      };
+    }
+
     return {
       isLeaf: false,
       icon,
       type: fieldMetadataItem.type,
       label: fieldMetadataItem.label,
       fieldMetadataId: fieldMetadataItem.id,
-      value: compositeType.properties.reduce(
+      value: visibleProperties.reduce(
         (acc, property) => {
           acc[property.name] = {
             isLeaf: true,

@@ -41,7 +41,20 @@ export const resolveRichTextVariables = (
     (_, variableTypeFirst: string, variableAttrsFirst: string) => {
       const variable = variableTypeFirst ?? variableAttrsFirst;
       const resolvedValue = evalFromContext(variable, context);
-      const textValue = isDefined(resolvedValue) ? String(resolvedValue) : '';
+
+      let textValue: string;
+
+      if (!isDefined(resolvedValue)) {
+        textValue = '';
+      } else if (typeof resolvedValue === 'object' && resolvedValue !== null) {
+        textValue =
+          'markdown' in resolvedValue &&
+          typeof resolvedValue.markdown === 'string'
+            ? resolvedValue.markdown
+            : '';
+      } else {
+        textValue = String(resolvedValue);
+      }
 
       return buildTextNodesWithLineBreaks(textValue);
     },

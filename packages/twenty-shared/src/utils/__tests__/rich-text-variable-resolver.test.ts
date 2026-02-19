@@ -216,4 +216,41 @@ describe('resolveRichTextVariables', () => {
       '[{"type":"paragraph","content":[{"type":"text","text":"Hello \\"World\\""},{"type":"hardBreak"},{"type":"text","text":"Goodbye"}]}]',
     );
   });
+
+  it('should use markdown when variable resolves to an object with markdown property', () => {
+    const contextWithRichText = {
+      step1: {
+        bodyV2: {
+          blocknote: '[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]',
+          markdown: 'Hello',
+        },
+      },
+    };
+
+    const input =
+      '[{"type":"paragraph","content":[{"type":"variableTag","attrs":{"variable":"{{step1.bodyV2}}"}}]}]';
+
+    const result = resolveRichTextVariables(input, contextWithRichText);
+
+    expect(result).toBe(
+      '[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]',
+    );
+  });
+
+  it('should use empty string when variable resolves to an object without markdown', () => {
+    const contextWithObject = {
+      step1: {
+        data: { someKey: 'someValue' },
+      },
+    };
+
+    const input =
+      '[{"type":"paragraph","content":[{"type":"variableTag","attrs":{"variable":"{{step1.data}}"}}]}]';
+
+    const result = resolveRichTextVariables(input, contextWithObject);
+
+    expect(result).toBe(
+      '[{"type":"paragraph","content":[{"type":"text","text":""}]}]',
+    );
+  });
 });

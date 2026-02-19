@@ -64,7 +64,25 @@ const generatePrefixedRecordField = (
   const icon = fieldMetadataItem.icon ?? undefined;
 
   if (isDefined(compositeType)) {
-    const prefixedValue = compositeType.properties.reduce(
+    const visibleProperties = compositeType.properties.filter(
+      (property) => property.hidden !== 'output' && property.hidden !== true,
+    );
+
+    if (visibleProperties.length === 0) {
+      return {
+        [`${prefix}.${fieldMetadataItem.name}`]: {
+          isLeaf: true,
+          icon,
+          type: fieldMetadataItem.type,
+          label: fieldMetadataItem.label,
+          value: generateFakeValue(fieldMetadataItem.type, 'FieldMetadataType'),
+          fieldMetadataId: fieldMetadataItem.id,
+          isCompositeSubField: false,
+        },
+      };
+    }
+
+    const prefixedValue = visibleProperties.reduce(
       (acc, property) => {
         acc[property.name] = {
           isLeaf: true,

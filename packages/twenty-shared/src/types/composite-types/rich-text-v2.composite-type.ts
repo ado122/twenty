@@ -8,13 +8,13 @@ export const richTextV2CompositeType: CompositeType = {
     {
       name: 'blocknote',
       type: FieldMetadataType.TEXT,
-      hidden: false,
+      hidden: 'output',
       isRequired: false,
     },
     {
       name: 'markdown',
       type: FieldMetadataType.TEXT,
-      hidden: false,
+      hidden: 'output',
       isRequired: false,
     },
   ],

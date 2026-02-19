@@ -30,13 +30,28 @@ export const generateFakeRecordField = ({
   const compositeType = compositeTypeDefinitions.get(type);
 
   if (compositeType) {
+    const visibleProperties = compositeType.properties.filter(
+      (property) => property.hidden !== 'output' && property.hidden !== true,
+    );
+
+    if (visibleProperties.length === 0) {
+      return {
+        isLeaf: true,
+        type: type,
+        icon: icon,
+        label: label,
+        value: value || generateFakeValue(type, 'FieldMetadataType'),
+        fieldMetadataId,
+      };
+    }
+
     return {
       isLeaf: false,
       type: type,
       icon: icon,
       label: label,
       fieldMetadataId,
-      value: compositeType.properties.reduce((acc, property) => {
+      value: visibleProperties.reduce((acc, property) => {
         // @ts-expect-error legacy noImplicitAny
         acc[property.name] = {
           isLeaf: true,
